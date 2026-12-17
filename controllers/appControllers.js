@@ -36,6 +36,8 @@ const createTodoController = async (req, res) => {
   let { title, description, priority, date, checklist, category, owner } =
     req.body;
 
+  let imagePath = req.file ? req.file.path : "";
+
   if (!title || !category || !owner) {
     return res.status(400).json({
       success: false,
@@ -51,7 +53,7 @@ const createTodoController = async (req, res) => {
     checklist,
     category,
     owner,
-    image: req.file.path,
+    image: imagePath,
   });
 };
 
