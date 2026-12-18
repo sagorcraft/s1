@@ -20,7 +20,7 @@ const storage = multer.diskStorage({
     cb(null, "./uploads");
   },
   filename: function (req, file, cb) {
-      cb(null, Date.now() + "-" + file.originalname);
+    cb(null, Date.now() + "-" + file.originalname);
   },
 });
 
@@ -28,7 +28,7 @@ const upload = multer({ storage: storage });
 
 // middleware
 app.use(express.json());
-app.use('/uploads', express.static('uploads'));
+app.use("/uploads", express.static("uploads"));
 
 // registration route
 app.post("/registration", registrationController);
@@ -40,17 +40,26 @@ app.post("/login", loginController);
 app.post("/create/category", adminMiddleware, categoryController);
 
 // create todo route
-app.post("/create/todo", adminMiddleware, upload.single("photo"), createTodoController);
+app.post(
+  "/create/todo",
+  adminMiddleware,
+  upload.single("photo"),
+  createTodoController,
+);
 
 // server
-let port = process.env.PORT || 5000;
+const port = process.env.PORT || 5000;
 
-let startServer = async () => {
-  await dbConnect();
+// let startServer = async () => {
+//   await dbConnect();
 
-  app.listen(port, () => {
-    console.log("Server running");
-  });
-};
+//   app.listen(port, () => {
+//     console.log("Server running");
+//   });
+// };
 
-startServer();
+// startServer();
+
+dbConnect().then(() => {
+  app.listen(port, () => console.log("Server running"));
+});
