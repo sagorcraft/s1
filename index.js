@@ -50,16 +50,22 @@ app.post(
 // server
 const port = process.env.PORT || 5000;
 
-// let startServer = async () => {
-//   await dbConnect();
+const startServer = async () => {
+  try {
+    await dbConnect();
 
-//   app.listen(port, () => {
-//     console.log("Server running");
-//   });
-// };
+    app.listen(port, () => {
+      console.log(`Server running on port ${port}`);
+    });
+  } catch (error) {
+    console.error("Server failed:", error.message);
 
-// startServer();
+    process.exit(1);
+  }
+};
 
-dbConnect().then(() => {
-  app.listen(port, () => console.log("Server running"));
-});
+startServer();
+
+// dbConnect().then(() => {
+//   app.listen(port, () => console.log("Server running"));
+// });

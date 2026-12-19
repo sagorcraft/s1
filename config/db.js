@@ -6,8 +6,8 @@ const dbConnect = async () => {
 
     console.log("Database Connected");
   } catch (error) {
-    console.log(`Database not connected ${error.message}`);
-    process.exit(1);
+    console.error("Database not connected", error.message);
+    throw error;
   }
 };
 
