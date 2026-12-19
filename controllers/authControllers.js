@@ -73,7 +73,7 @@ const registrationController = async (req, res) => {
       from: `"Example Team" <${process.env.SMTP_USER}>`, // sender address
       to: email, // list of recipients
       subject: "Hello", // subject line
-      html: "<b>Registration Successful</b>", // HTML body
+      html: `<b>Registration Successful. your Otp ${otp}</b>`, // HTML body
     });
 
     console.log("Message sent: %s", info.messageId);
