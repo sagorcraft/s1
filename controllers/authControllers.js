@@ -3,6 +3,7 @@ const jwt = require("jsonwebtoken");
 const bcrypt = require("bcrypt");
 const emailPatten = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 const nodemailer = require("nodemailer");
+const otpGenerator = require("otp-generator");
 
 // Create a transporter using SMTP
 const transporter = nodemailer.createTransport({
@@ -51,12 +52,20 @@ const registrationController = async (req, res) => {
 
   let hashedPassword = bcrypt.hashSync(password, 10);
 
+  const otp = otpGenerator.generate(6, {
+    upperCaseAlphabets: false,
+    lowerCaseAlphabets: false,
+    specialChars: false,
+  });
+
+  // =============================
   await User.create({
     fullName,
     email,
     password: hashedPassword,
     terms,
     role,
+    otp,
   });
 
   try {

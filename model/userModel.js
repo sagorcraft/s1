@@ -24,6 +24,10 @@ const userSchema = new Schema({
     enum: ["admin", "viewer", "editor"],
     default: "viewer",
   },
+  otp: {
+    type: String,
+    required: true,
+  },
 });
 
 module.exports = mongoose.model("User", userSchema);
