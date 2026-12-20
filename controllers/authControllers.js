@@ -1,7 +1,7 @@
 const User = require("../model/userModel");
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcrypt");
-const emailPatten = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 const nodemailer = require("nodemailer");
 const otpGenerator = require("otp-generator");
 
@@ -18,7 +18,7 @@ const transporter = nodemailer.createTransport({
 
 // =========== Registration ===============
 const registrationController = async (req, res) => {
-  let { fullName, email, password, confirmPassword, terms, role } = req.body;
+  let { fullName, email, password, confirmPassword, terms } = req.body;
 
   if (!fullName || !email || !password || !confirmPassword || !terms) {
     return res.status(400).json({
@@ -27,8 +27,8 @@ const registrationController = async (req, res) => {
     });
   }
 
-  if (!emailPatten.test(email)) {
-    return res.status(403).json({
+  if (!emailPattern.test(email)) {
+    return res.status(400).json({
       success: false,
       message: "Enter your valid email",
     });
@@ -46,7 +46,7 @@ const registrationController = async (req, res) => {
   if (password !== confirmPassword) {
     return res.status(400).json({
       success: false,
-      message: "plase check your password",
+      message: "please check your password",
     });
   }
 
@@ -58,22 +58,25 @@ const registrationController = async (req, res) => {
     specialChars: false,
   });
 
+  // const hashedOtp = bcrypt.hashSync(otp, 10);
+
   // =============================
   await User.create({
     fullName,
     email,
     password: hashedPassword,
     terms,
-    role,
     otp,
+    // otp: hashedOtp,
+    otpExpires: Date.now() + 5 * 60 * 1000,
   });
 
   try {
     const info = await transporter.sendMail({
       from: `"Example Team" <${process.env.SMTP_USER}>`, // sender address
       to: email, // list of recipients
-      subject: "Hello", // subject line
-      html: `<b>Registration Successful. your Otp ${otp}</b>`, // HTML body
+      subject: "Verify Your Account", // subject line
+      html: `<b>Registration Successful. Your OTP is ${otp}. It will expire in 5 minutes.</b>`, // HTML body
     });
 
     console.log("Message sent: %s", info.messageId);

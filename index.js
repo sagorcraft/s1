@@ -13,6 +13,7 @@ const adminMiddleware = require("./middleware/adminMiddleware");
 const app = express();
 
 const multer = require("multer");
+const otpController = require("./controllers/otpController");
 
 // ============ Multer ===============
 const storage = multer.diskStorage({
@@ -32,6 +33,9 @@ app.use("/uploads", express.static("uploads"));
 
 // registration route
 app.post("/registration", registrationController);
+
+// otp verification route
+app.post("/otp/verify", otpController);
 
 // login route
 app.post("/login", loginController);
