@@ -33,9 +33,6 @@ const userSchema = new Schema(
       type: String,
       default: null,
     },
-    otpExpires: {
-      type: Date,
-    },
     verify: {
       type: Boolean,
       default: false,

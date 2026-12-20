@@ -1,33 +1,37 @@
+const jwt = require("jsonwebtoken");
+const bcrypt = require("bcrypt");
 const User = require("../model/userModel");
 
 const otpController = async (req, res) => {
-  let { otp } = req.body;
+  let { otp, verifyToken } = req.body;
 
-  if (!otp) {
+  if (!otp || !verifyToken) {
     return res.status(400).json({
       success: false,
-      message: "Please enter your OTP",
+      message: "OTP & Token are required",
     });
   }
+  let decoded = jwt.verify(verifyToken, process.env.JWT_SECRET);
 
-  let data = await User.findOne({ otp: otp });
+  let data = await User.findOne({ email: decoded.email });
 
-  if (data) {
-    if (data.otpExpires && data.otpExpires < Date.now()) {
-      return res.status(400).json({
+  if (data && data.otp) {
+    let isOTPMatch = bcrypt.compareSync(otp, data.otp);
+    if (isOTPMatch) {
+      await User.findOneAndUpdate(
+        { email: data.email },
+        { verify: true, otp: null },
+      );
+      res.status(200).json({
+        success: true,
+        message: "Verified",
+      });
+    } else {
+      res.status(400).json({
         success: false,
-        message: "OTP has expired",
+        message: "Invalid OTP",
       });
     }
-
-    await User.findOneAndUpdate(
-      { otp: otp },
-      { verify: true, otp: null, otpExpires: null },
-    );
-    res.status(200).json({
-      success: true,
-      message: "Verified",
-    });
   } else {
     res.status(400).json({
       success: false,

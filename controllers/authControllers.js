@@ -49,27 +49,39 @@ const registrationController = async (req, res) => {
       message: "please check your password",
     });
   }
-
+  // password hash
   let hashedPassword = bcrypt.hashSync(password, 10);
 
+  // otp generate
   const otp = otpGenerator.generate(6, {
     upperCaseAlphabets: false,
     lowerCaseAlphabets: false,
     specialChars: false,
   });
 
-  // const hashedOtp = bcrypt.hashSync(otp, 10);
+  // otp hash
+  const hashedOtp = bcrypt.hashSync(otp, 10);
 
-  // =============================
+  // ============= User Create ================
   await User.create({
     fullName,
     email,
     password: hashedPassword,
     terms,
     otp,
-    // otp: hashedOtp,
-    otpExpires: Date.now() + 5 * 60 * 1000,
+    otp: hashedOtp,
   });
+
+  // ============= Verify Token ================
+  const verifyToken = jwt.sign(
+    {
+      email: email,
+    },
+    process.env.JWT_SECRET,
+    {
+      expiresIn: "5m",
+    },
+  );
 
   try {
     const info = await transporter.sendMail({
@@ -78,10 +90,6 @@ const registrationController = async (req, res) => {
       subject: "Verify Your Account", // subject line
       html: `<b>Registration Successful. Your OTP is ${otp}. It will expire in 5 minutes.</b>`, // HTML body
     });
-
-    console.log("Message sent: %s", info.messageId);
-    // Preview URL is only available when using an Ethereal test account
-    console.log("Preview URL: %s", nodemailer.getTestMessageUrl(info));
   } catch (err) {
     console.error("Error while sending mail:", err);
   }
@@ -89,6 +97,7 @@ const registrationController = async (req, res) => {
   return res.status(201).json({
     success: true,
     message: "Registration Successful",
+    verifyToken,
   });
 };
 
