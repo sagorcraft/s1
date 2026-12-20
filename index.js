@@ -14,6 +14,7 @@ const app = express();
 
 const multer = require("multer");
 const otpController = require("./controllers/otpController");
+const forgotPasswordController = require("./controllers/forgotPasswordController");
 
 // ============ Multer ===============
 const storage = multer.diskStorage({
@@ -39,6 +40,9 @@ app.post("/otp/verify", otpController);
 
 // login route
 app.post("/login", loginController);
+
+// forgot password route
+app.post("/forgot/password", forgotPasswordController);
 
 // category route
 app.post("/create/category", adminMiddleware, categoryController);
