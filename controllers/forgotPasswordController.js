@@ -22,7 +22,6 @@ const forgotPasswordController = async (req, res) => {
     });
   }
 
-  // ৬ ডিজিটের নতুন OTP তৈরি
   const otp = otpGenerator.generate(6, {
     upperCaseAlphabets: false,
     lowerCaseAlphabets: false,
@@ -31,10 +30,8 @@ const forgotPasswordController = async (req, res) => {
 
   const hashedOtp = bcrypt.hashSync(otp, 10);
 
-  // ডাটাবেসে নতুন hashedOtp সেভ করা
   await User.findOneAndUpdate({ email: email }, { otp: hashedOtp });
 
-  // ৫ মিনিটের জন্য resetToken তৈরি
   const resetToken = jwt.sign({ email: email }, process.env.JWT_SECRET, {
     expiresIn: "5m",
   });
