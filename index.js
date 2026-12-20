@@ -10,11 +10,11 @@ const {
   createTodoController,
 } = require("./controllers/appControllers");
 const adminMiddleware = require("./middleware/adminMiddleware");
-const app = express();
-
 const multer = require("multer");
 const otpController = require("./controllers/otpController");
 const forgotPasswordController = require("./controllers/forgotPasswordController");
+const resetPasswordController = require("./controllers/resetPasswordController");
+const app = express();
 
 // ============ Multer ===============
 const storage = multer.diskStorage({
@@ -43,6 +43,9 @@ app.post("/login", loginController);
 
 // forgot password route
 app.post("/forgot/password", forgotPasswordController);
+
+// reset password route
+app.post("/reset/password", resetPasswordController);
 
 // category route
 app.post("/create/category", adminMiddleware, categoryController);

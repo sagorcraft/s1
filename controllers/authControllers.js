@@ -2,19 +2,8 @@ const User = require("../model/userModel");
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcrypt");
 const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-const nodemailer = require("nodemailer");
+const transporter = require("../config/nodemailer");
 const otpGenerator = require("otp-generator");
-
-// Create a transporter using SMTP
-const transporter = nodemailer.createTransport({
-  service: "gmail",
-  port: 587,
-  secure: false, // use STARTTLS (upgrade connection to TLS after connecting)
-  auth: {
-    user: process.env.SMTP_USER,
-    pass: process.env.SMTP_PASS,
-  },
-});
 
 // =========== Registration ===============
 const registrationController = async (req, res) => {
@@ -84,11 +73,11 @@ const registrationController = async (req, res) => {
   );
 
   try {
-    const info = await transporter.sendMail({
-      from: `"Example Team" <${process.env.SMTP_USER}>`, // sender address
-      to: email, // list of recipients
-      subject: "Verify Your Account", // subject line
-      html: `<b>Registration Successful. Your OTP is ${otp}. It will expire in 5 minutes.</b>`, // HTML body
+    await transporter.sendMail({
+      from: `"Example Team" <${process.env.SMTP_USER}>`,
+      to: email,
+      subject: "Verify Your Account",
+      html: `<b>Registration Successful. Your OTP is ${otp}. It will expire in 5 minutes.</b>`,
     });
   } catch (err) {
     console.error("Error while sending mail:", err);
