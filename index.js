@@ -15,6 +15,7 @@ const otpController = require("./controllers/otpController");
 const forgotPasswordController = require("./controllers/forgotPasswordController");
 const resetPasswordController = require("./controllers/resetPasswordController");
 const allTodoController = require("./controllers/allTodoController");
+const deleteTodoController = require("./controllers/deleteTodoController");
 const app = express();
 
 // ============ Multer ===============
@@ -60,7 +61,10 @@ app.post(
 );
 
 // get all todo route
-app.get('/all/todo', allTodoController)
+app.get("/all/todo", allTodoController);
+
+// delete todo route
+app.post("/delete/todo/:id", deleteTodoController);
 
 // server
 const port = process.env.PORT || 5000;

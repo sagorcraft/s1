@@ -6,7 +6,7 @@ const allTodoController = async (req, res) => {
     if(!data) {
         return res.status(400).json({
             success : false,
-            message : "Todo not found0"
+            message : "Todo not found"
         })
     }
 
