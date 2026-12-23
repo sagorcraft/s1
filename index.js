@@ -14,6 +14,7 @@ const multer = require("multer");
 const otpController = require("./controllers/otpController");
 const forgotPasswordController = require("./controllers/forgotPasswordController");
 const resetPasswordController = require("./controllers/resetPasswordController");
+const allTodoController = require("./controllers/allTodoController");
 const app = express();
 
 // ============ Multer ===============
@@ -57,6 +58,9 @@ app.post(
   upload.single("photo"),
   createTodoController,
 );
+
+// get all todo route
+app.get('/all/todo', allTodoController)
 
 // server
 const port = process.env.PORT || 5000;
