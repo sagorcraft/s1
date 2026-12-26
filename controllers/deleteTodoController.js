@@ -2,14 +2,14 @@ const Todo = require("../model/todoModel");
 
 const deleteTodoController = async (req, res) => {
   let { id } = req.params;
-  let {isImageDelete} = req.body
+  let { isImageDelete } = req.body;
 
-  if(isImageDelete){
+  if (isImageDelete) {
     let data = await Todo.findOneAndUpdate(
-        {_id : id},
-        {image : ""},
-        {new : true}
-    )
+      { _id: id },
+      { image: "" },
+      { returnDocument: "after" },
+    );
 
     if (!data) {
       return res.status(404).json({
@@ -22,23 +22,21 @@ const deleteTodoController = async (req, res) => {
       message: "Image Deleted",
       data: data,
     });
-  }else {
+  } else {
     let data = await Todo.deleteOne({ _id: id });
 
-    if(data.deletedCount === 0) {
-        res.status(404).json({
-            success : false,
-            message : "Todo Not found"
-        })
+    if (data.deletedCount === 0) {
+      res.status(404).json({
+        success: false,
+        message: "Todo Not found",
+      });
     }
 
     return res.status(200).json({
-        success: true,
-        message: "Deleted",
+      success: true,
+      message: "Deleted",
     });
   }
-
-
 };
 
 module.exports = deleteTodoController;
